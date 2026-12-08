@@ -414,9 +414,11 @@ function startVideo(box, n){
     var lastT = null;
     player = new YT.Player('player', {
       host: 'https://www.youtube-nocookie.com', videoId: VIDEOS[n],
-      playerVars: {rel:0, modestbranding:1, playsinline:1, start:startAt},
+      playerVars: {rel:0, modestbranding:1, playsinline:1, start:startAt, cc_load_policy:0, iv_load_policy:3},
       events: {
-        onStateChange: function(e){ if (e.data !== 1) { lastT = null; report(false); } }
+        onReady: hideYouTubeCaptions,
+        onApiChange: hideYouTubeCaptions,
+        onStateChange: function(e){ if (e.data === 1) hideYouTubeCaptions(); if (e.data !== 1) { lastT = null; report(false); } }
       }
     });
     ticker = setInterval(function(){
@@ -435,6 +437,12 @@ function startVideo(box, n){
       lastT = t;
     }, 1000);
   });
+}
+
+/* The videos already have captions built into the picture, so turn off YouTube's own
+   captions; otherwise people who have YouTube captions switched on see two sets. */
+function hideYouTubeCaptions(){
+  try { if (player && player.unloadModule) { player.unloadModule('captions'); player.unloadModule('cc'); } } catch(e){}
 }
 
 function stopVideo(){
